@@ -1,0 +1,11 @@
+# The Next.js app lives in a subfolder of this repository.
+[build]
+  base = "03-26-tayyor/03-26-nextjs-supabase"
+  # Install dependencies from the lockfile before building, so `next` is always available.
+  command = "npm ci && npm run build"
+  # Relative to the base directory.
+  publish = ".next"
+
+# Netlify's Next.js runtime (SSR routes, middleware, image optimization).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
