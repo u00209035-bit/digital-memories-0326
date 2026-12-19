@@ -8,6 +8,7 @@ const ArchiveContext = createContext(null);
 
 export function ArchiveProvider({ children, initialData }) {
   const [students, setStudents] = useState(initialData?.students || []);
+  const [teachers, setTeachers] = useState([]);
   const [memories, setMemories] = useState(initialData?.memories || []);
   const [timeline, setTimeline] = useState(initialData?.timeline || []);
   const [settings, setSettings] = useState(initialData?.settings || {
@@ -26,14 +27,16 @@ export function ArchiveProvider({ children, initialData }) {
 
   const syncAllFromDatabase = useCallback(async () => {
     const supabase = createClient();
-    const [stuRes, memRes, tlRes, setRes, gbRes, capRes] = await Promise.all([
+    const [stuRes, memRes, tlRes, setRes, gbRes, capRes, teaRes] = await Promise.all([
       supabase.from('students').select('*').order('created_at', { ascending: true }),
       supabase.from('memories').select('*').order('created_at', { ascending: false }),
       supabase.from('timeline').select('*').order('event_date', { ascending: true }),
       supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
       supabase.from('guestbook').select('*').order('created_at', { ascending: false }),
       supabase.from('time_capsules').select('*').order('created_at', { ascending: false }),
+      supabase.from('teachers').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
     ]);
+    if (teaRes.data) setTeachers(teaRes.data);
 
     if (stuRes.data) setStudents(stuRes.data.map(map.student));
     if (memRes.data) setMemories(memRes.data.map(map.memory));
@@ -71,7 +74,7 @@ export function ArchiveProvider({ children, initialData }) {
 
   return (
     <ArchiveContext.Provider value={{
-      students, memories, timeline, settings, guestbook, capsules, realtimeStatus, syncAllFromDatabase
+      students, teachers, memories, timeline, settings, guestbook, capsules, realtimeStatus, syncAllFromDatabase
     }}>
       {children}
     </ArchiveContext.Provider>

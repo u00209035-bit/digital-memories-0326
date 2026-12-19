@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useBookNav } from './BookTransition';
 import { useArchive } from './ArchiveProvider';
+import { useLang } from '@/lib/i18n';
 import { Menu, X, ShieldCheck } from 'lucide-react';
 
 export default function Navbar() {
@@ -12,6 +13,7 @@ export default function Navbar() {
   const { navigateWithBook } = useBookNav();
   const { realtimeStatus } = useArchive();
   const [open, setOpen] = useState(false);
+  const { lang, setLang, t } = useLang();
 
   const navLink = (href, label, useBook = false) => {
     const active = pathname === href || (href !== '/' && pathname.startsWith(href));
@@ -52,15 +54,21 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
-          {navLink('/', 'Home')}
-          {navLink('/students', 'Students', true)}
-          {navLink('/memories', 'Memories')}
-          {navLink('/timeline', 'Timeline')}
-          {navLink('/about', 'About')}
-          {navLink('/capsule', 'Capsule & Guestbook')}
+          {navLink('/', t('home'))}
+          {navLink('/students', t('students'), true)}
+          {navLink('/teachers', t('teachers'))}
+          {navLink('/memories', t('memories'))}
+          {navLink('/timeline', t('timeline'))}
+          {navLink('/about', t('about'))}
+          {navLink('/capsule', t('capsule'))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="flex rounded-full border border-ivory/15 overflow-hidden font-mono text-[10px]">
+            {['uz', 'ru', 'en'].map((l) => (
+              <button key={l} onClick={() => setLang(l)} aria-label={l} className={`px-2 py-1 uppercase ${lang === l ? 'bg-ivory text-obsidian font-semibold' : 'text-muted'}`}>{l}</button>
+            ))}
+          </div>
           <Link
             href="/admin/dashboard"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-charcoal border border-ivory/15 hover:border-gold/50 font-mono text-[11px] text-ivory transition-colors"
@@ -80,12 +88,13 @@ export default function Navbar() {
 
       {open && (
         <div className="md:hidden border-t border-ivory/10 bg-charcoal px-4 py-4 flex flex-col gap-2">
-          {navLink('/', 'Home')}
-          {navLink('/students', 'Students', true)}
-          {navLink('/memories', 'Memories')}
-          {navLink('/timeline', 'Timeline')}
-          {navLink('/about', 'About')}
-          {navLink('/capsule', 'Capsule & Guestbook')}
+          {navLink('/', t('home'))}
+          {navLink('/students', t('students'), true)}
+          {navLink('/teachers', t('teachers'))}
+          {navLink('/memories', t('memories'))}
+          {navLink('/timeline', t('timeline'))}
+          {navLink('/about', t('about'))}
+          {navLink('/capsule', t('capsule'))}
         </div>
       )}
     </header>

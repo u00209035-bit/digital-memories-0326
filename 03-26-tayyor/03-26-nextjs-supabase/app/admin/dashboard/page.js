@@ -11,6 +11,7 @@ const TABS = {
   students: { title: 'name', fields: [['name', 'Ism familiya'], ['bio', 'Ma’lumot', 'area'], ['photo_url', 'Profil rasmi', 'file'], ['interests', 'Qiziqishlar (vergul bilan)', 'list'], ['skills', 'Ko‘nikmalar (vergul bilan)', 'list'], ['goals', 'Maqsadlar (vergul bilan)', 'list'], ['quote', 'Iqtibos']] },
   memories: { title: 'title', fields: [['title', 'Sarlavha'], ['description', 'Tavsif', 'area'], ['category', 'Kategoriya', 'cat'], ['media_url', 'Rasm yoki video', 'file']] },
   timeline: { title: 'title', fields: [['title', 'Sarlavha'], ['phase', 'Bosqich'], ['event_date', 'Sana', 'date'], ['description', 'Tavsif', 'area'], ['photo_url', 'Rasm', 'file']] },
+  teachers: { title: 'full_name', fields: [['full_name', 'F.I.Sh.'], ['photo_url', 'Rasm', 'file'], ['subject', 'Fan'], ['experience', 'Tajriba'], ['bio', 'Biografiya', 'area'], ['quote', 'Iqtibos'], ['sort_order', 'Tartib raqami', 'num'], ['published', 'Saytda ko‘rsatilsin', 'bool']] },
   guestbook: { title: 'name', fields: [] },
   settings: { fields: [['hero_text', 'Hero matni'], ['hero_image_url', 'Guruh rasmi', 'file']] },
 };
@@ -44,13 +45,15 @@ export default function AdminDashboardPage() {
     for (const [k, , type] of fields) {
       const v = form[k] ?? (tab === 'settings' ? data.settings[k] : '');
       if (type === 'list') row[k] = String(v).split(',').map((x) => x.trim()).filter(Boolean);
+      else if (type === 'num') row[k] = Number(v) || 0;
+      else if (type === 'bool') row[k] = form[k] ?? true;
       else row[k] = type === 'cat' ? v || 'Classroom' : v || null;
     }
     if (tab === 'memories') row.media_type = form.media_type || 'image';
     let q;
     if (tab === 'settings') q = supabase.from('site_settings').update(row).eq('id', 1);
     else if (form.id) q = supabase.from(tab).update(row).eq('id', form.id);
-    else q = supabase.from(tab).insert(tab === 'students' ? { ...row, slug: slugify(row.name || '') } : row);
+    else q = supabase.from(tab).insert(tab === 'students' ? { ...row, slug: slugify(row.name || '') } : tab === 'teachers' ? { ...row, slug: slugify(row.full_name || '') } : row);
     await done(await q.select(), 'Saqlandi.');
   };
 
@@ -61,7 +64,7 @@ export default function AdminDashboardPage() {
 
   const edit = (item) => {
     const next = { id: item.id, media_type: item.media_type };
-    for (const [k, , type] of fields) next[k] = type === 'list' ? (item[k] || []).join(', ') : k === 'name' ? item.full_name : k === 'bio' ? item.short_bio : k === 'photo_url' && tab === 'students' ? item.avatar_url : k === 'media_url' ? item.image_url : item[k] || '';
+    for (const [k, , type] of fields) next[k] = type === 'bool' ? item[k] !== false : type === 'list' ? (item[k] || []).join(', ') : k === 'name' ? item.full_name : k === 'bio' ? item.short_bio : k === 'photo_url' && tab === 'students' ? item.avatar_url : k === 'media_url' ? item.image_url : item[k] || '';
     setForm(next);
   };
 
@@ -101,9 +104,10 @@ export default function AdminDashboardPage() {
             {fields.map(([k, label, type]) => {
               const value = form[k] ?? (tab === 'settings' ? data.settings[k] || '' : '');
               if (type === 'file') return <ImageUploader key={tab + k} folder={tab === 'settings' ? 'students' : tab} label={label} currentUrl={value} onUploaded={(url, kind) => { set(k, url); if (tab === 'memories') set('media_type', kind); }} />;
+              if (type === 'bool') return <label key={k} className="flex items-center gap-2 text-sm text-ivory"><input type="checkbox" checked={form[k] ?? true} onChange={(e) => set(k, e.target.checked)} />{label}</label>;
               if (type === 'cat') return <select key={k} value={value || 'Classroom'} onChange={(e) => set(k, e.target.value)} className={input}>{CATS.map((c) => <option key={c}>{c}</option>)}</select>;
               const Tag = type === 'area' ? 'textarea' : 'input';
-              return <Tag key={tab + k} type={type === 'date' ? 'date' : undefined} required={k === 'name' || k === 'title' || k === 'event_date'} aria-label={label} placeholder={label} value={value} onChange={(e) => set(k, e.target.value)} className={input} />;
+              return <Tag key={tab + k} type={type === 'date' ? 'date' : type === 'num' ? 'number' : undefined} required={k === 'name' || k === 'title' || k === 'event_date'} aria-label={label} placeholder={label} value={value} onChange={(e) => set(k, e.target.value)} className={input} />;
             })}
             <button disabled={busy} className="w-full py-2.5 rounded-full bg-gold text-obsidian font-mono text-xs font-semibold uppercase">{form.id ? 'Yangilash' : 'Saqlash'}</button>
             {form.id && <button type="button" onClick={() => setForm({})} className="w-full text-xs text-muted">Bekor qilish</button>}
@@ -114,7 +118,7 @@ export default function AdminDashboardPage() {
             {data[tab].map((item) => (
               <div key={item.id} className="bg-charcoal border border-ivory/10 rounded-xl p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-serif text-lg text-ivory">{item.full_name || item[title] || item.author}</div>
+                  <div className="font-serif text-lg text-ivory">{item.full_name || item[title] || item.author}{item.published === false && <span className="ml-2 font-mono text-[10px] text-muted">(yashirin)</span>}</div>
                   {tab === 'guestbook' && <p className="text-sm text-muted break-words">{item.message}</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">

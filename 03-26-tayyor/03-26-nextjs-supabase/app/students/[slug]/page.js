@@ -3,18 +3,20 @@
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useArchive } from '@/components/ArchiveProvider';
+import { useLang } from '@/lib/i18n';
 import { ArrowLeft } from 'lucide-react';
 
 export default function StudentProfilePage() {
   const { slug } = useParams();
+  const { t } = useLang();
   const { students } = useArchive();
   const student = students.find((s) => s.slug === slug);
 
   if (!student) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-serif text-3xl text-ivory">Profil topilmadi</h1>
-        <Link href="/students" className="inline-block font-mono text-xs text-gold underline">O‘quvchilarga qaytish</Link>
+        <h1 className="font-serif text-3xl text-ivory">{t('notFound')}</h1>
+        <Link href="/students" className="inline-block font-mono text-xs text-gold underline">{t('back')}</Link>
       </div>
     );
   }
@@ -23,7 +25,7 @@ export default function StudentProfilePage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-10">
       <Link href="/students" className="inline-flex items-center gap-2 font-mono text-xs text-gold hover:text-ivory">
         <ArrowLeft className="w-4 h-4" />
-        <span>Barcha o‘quvchilar</span>
+        <span>{t('allStudents')}</span>
       </Link>
 
       <div className="bg-charcoal border border-ivory/10 rounded-3xl p-6 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center gap-6">

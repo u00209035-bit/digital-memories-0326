@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useArchive } from '@/components/ArchiveProvider';
 import { useBookNav } from '@/components/BookTransition';
+import { useLang } from '@/lib/i18n';
 import { ArrowUpRight } from 'lucide-react';
 
 export default function StudentsPage() {
   const { students } = useArchive();
   const { navigateWithBook } = useBookNav();
+  const { t } = useLang();
   const [filter, setFilter] = useState('all');
 
   const filtered = students.filter((s) => {
@@ -20,20 +22,20 @@ export default function StudentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ivory/10 pb-6">
         <div>
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold">02 · Students</span>
-          <h1 className="font-serif text-4xl sm:text-5xl text-ivory mt-2">O‘quvchilar ({students.length})</h1>
+          <h1 className="font-serif text-4xl sm:text-5xl text-ivory mt-2">{t('students')} ({students.length})</h1>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setFilter('all')}
             className={`px-4 py-1.5 rounded-full font-mono text-xs ${filter === 'all' ? 'bg-ivory text-obsidian font-semibold' : 'bg-charcoal text-muted border border-ivory/10'}`}
           >
-            Barchasi
+            {t('all')}
           </button>
           <button
             onClick={() => setFilter('featured')}
             className={`px-4 py-1.5 rounded-full font-mono text-xs ${filter === 'featured' ? 'bg-ivory text-obsidian font-semibold' : 'bg-charcoal text-muted border border-ivory/10'}`}
           >
-            Tanlanganlar
+            {t('featured')}
           </button>
         </div>
       </div>
@@ -62,7 +64,7 @@ export default function StudentsPage() {
                 onClick={() => navigateWithBook(`/students/${s.slug}`, s.full_name)}
                 className="inline-flex items-center gap-1 font-mono text-xs text-gold hover:text-ivory"
               >
-                <span>Profilga kirish</span>
+                <span>{t('open')}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
