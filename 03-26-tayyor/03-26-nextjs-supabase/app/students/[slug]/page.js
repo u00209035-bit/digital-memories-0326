@@ -55,7 +55,7 @@ export default function StudentProfilePage() {
       <div className="grid md:grid-cols-12 gap-8">
         <div className="md:col-span-7 space-y-6">
           <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-            <h2 className="font-serif text-2xl text-ivory">Men haqimda</h2>
+            <h2 className="font-serif text-2xl text-ivory">{t('meAbout')}</h2>
             {(student.about_me || []).map((p, i) => (
               <p key={i} className="text-ivory/80 text-[15px] leading-relaxed">{p}</p>
             ))}
@@ -63,7 +63,7 @@ export default function StudentProfilePage() {
 
           {student.personal_memories?.length > 0 && (
             <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-              <h2 className="font-serif text-2xl text-ivory">Shaxsiy xotiralar</h2>
+              <h2 className="font-serif text-2xl text-ivory">{t('personalMem')}</h2>
               <ul className="space-y-2 text-sm text-ivory/80">
                 {student.personal_memories.map((m, i) => <li key={i}>◈ {m}</li>)}
               </ul>
@@ -72,7 +72,7 @@ export default function StudentProfilePage() {
 
           {student.achievements?.length > 0 && (
             <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-              <h2 className="font-serif text-2xl text-ivory">Yutuqlar</h2>
+              <h2 className="font-serif text-2xl text-ivory">{t('achievements')}</h2>
               <ul className="space-y-2 text-sm text-ivory/80">
                 {student.achievements.map((a, i) => <li key={i}>✦ {a}</li>)}
               </ul>
@@ -81,7 +81,7 @@ export default function StudentProfilePage() {
 
           {student.gallery?.length > 0 && (
             <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-4">
-              <h2 className="font-serif text-2xl text-ivory">Shaxsiy galereya</h2>
+              <h2 className="font-serif text-2xl text-ivory">{t('personalGal')}</h2>
               <div className="grid grid-cols-2 gap-3">
                 {student.gallery.map((url, i) => (
                   <img key={i} src={url} alt="" className="rounded-xl w-full h-40 object-cover border border-ivory/10" />
@@ -93,7 +93,7 @@ export default function StudentProfilePage() {
 
         <div className="md:col-span-5 space-y-6">
           <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-            <h3 className="font-serif text-xl text-ivory">Qiziqishlarim</h3>
+            <h3 className="font-serif text-xl text-ivory">{t('myInterests')}</h3>
             <div className="flex flex-wrap gap-2">
               {(student.interests || []).map((item, i) => (
                 <span key={i} className="px-3 py-1 rounded-full bg-obsidian border border-ivory/15 text-xs text-ivory/85">{item}</span>
@@ -102,7 +102,7 @@ export default function StudentProfilePage() {
           </section>
 
           <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-            <h3 className="font-serif text-xl text-ivory">Texnologik bilimlarim</h3>
+            <h3 className="font-serif text-xl text-ivory">{t('myTech')}</h3>
             <div className="flex flex-wrap gap-2">
               {(student.skills || []).map((sk, i) => (
                 <span key={i} className="px-3 py-1 rounded-lg bg-gold/10 border border-gold/30 font-mono text-xs text-gold">{sk}</span>
@@ -111,7 +111,7 @@ export default function StudentProfilePage() {
           </section>
 
           <section className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-3">
-            <h3 className="font-serif text-xl text-ivory">Maqsadlarim</h3>
+            <h3 className="font-serif text-xl text-ivory">{t('myGoals')}</h3>
             <ul className="space-y-2 text-sm text-ivory/80">
               {(student.goals || []).map((g, i) => <li key={i}>→ {g}</li>)}
             </ul>

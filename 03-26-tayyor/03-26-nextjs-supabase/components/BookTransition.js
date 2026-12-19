@@ -1,5 +1,6 @@
 'use client';
 
+import { useLang } from '@/lib/i18n';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useState, createContext, useContext } from 'react';
@@ -7,6 +8,7 @@ import { useState, createContext, useContext } from 'react';
 const BookNavContext = createContext(null);
 
 export function BookNavProvider({ children }) {
+  const { t } = useLang();
   const router = useRouter();
   const [isOpening, setIsOpening] = useState(false);
   const [targetTitle, setTargetTitle] = useState('O‘quvchilar');
@@ -45,7 +47,7 @@ export function BookNavProvider({ children }) {
               </div>
 
               <div className="w-1/2 h-full bg-slateCard border border-ivory/15 border-l-0 rounded-r-xl p-6 flex flex-col justify-center items-center text-center shadow-2xl">
-                <span className="font-mono text-[10px] tracking-[0.25em] text-gold uppercase mb-2">Sahifa ochilmoqda</span>
+                <span className="font-mono text-[10px] tracking-[0.25em] text-gold uppercase mb-2">{t('pageOpening')}</span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-ivory">{targetTitle}</h3>
               </div>
 

@@ -49,7 +49,7 @@ export default function Navbar() {
           <span className="font-serif text-2xl font-semibold text-ivory tracking-tight">03/26</span>
           <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted">
             <span className={`w-1.5 h-1.5 rounded-full ${realtimeStatus === 'live' ? 'bg-emerald-400' : 'bg-gold animate-pulse'}`} />
-            {realtimeStatus === 'live' ? 'Live' : 'Sync'}
+            {realtimeStatus === 'live' ? t('live') : t('sync')}
           </span>
         </Link>
 

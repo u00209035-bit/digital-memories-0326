@@ -1,10 +1,12 @@
 'use client';
 
+import { useLang } from '@/lib/i18n';
 import { useState, useRef } from 'react';
 import { createClient } from '@/lib/supabase-client';
 import { Upload, CheckCircle2, Loader2 } from 'lucide-react';
 
 export default function ImageUploader({ folder = 'uploads', currentUrl = '', onUploaded, label = 'Rasm yuklash' }) {
+  const { t } = useLang();
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -14,7 +16,7 @@ export default function ImageUploader({ folder = 'uploads', currentUrl = '', onU
   const handleFile = async (file) => {
     if (!file) return;
     if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm))$/.test(file.type) || file.size > 50 * 1024 * 1024) {
-      setError('JPG, PNG, WEBP, GIF, MP4 yoki WEBM, 50 MB gacha.');
+      setError(t('upType'));
       return;
     }
     setError('');
@@ -38,7 +40,7 @@ export default function ImageUploader({ folder = 'uploads', currentUrl = '', onU
       setProgress(100);
       if (onUploaded) onUploaded(data.publicUrl, file.type.startsWith('video/') ? 'video' : 'image');
     } catch (err) {
-      setError(err.message || 'Rasm yuklashda xatolik yuz berdi.');
+      setError(t('upErr'));
     } finally {
       setUploading(false);
     }
@@ -78,13 +80,13 @@ export default function ImageUploader({ folder = 'uploads', currentUrl = '', onU
         ) : currentUrl ? (
           <div className="flex items-center justify-center gap-3 text-xs text-gold">
             <CheckCircle2 className="w-4 h-4" />
-            <span>Rasm yuklangan (almashtirish uchun bosing)</span>
+            <span>{t('upDone')}</span>
           </div>
         ) : (
           <div className="space-y-1">
             <Upload className="w-5 h-5 text-gold mx-auto" />
-            <p className="text-xs text-ivory/80">Rasmni bu yerga tashlang yoki tanlang</p>
-            <p className="font-mono text-[10px] text-muted">Kompyuter yoki telefondan · Supabase Storage</p>
+            <p className="text-xs text-ivory/80">{t('upDrop')}</p>
+            <p className="font-mono text-[10px] text-muted">{t('upFrom')}</p>
           </div>
         )}
       </div>

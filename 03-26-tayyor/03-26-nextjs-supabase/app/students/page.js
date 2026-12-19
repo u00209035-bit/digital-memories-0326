@@ -21,7 +21,7 @@ export default function StudentsPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ivory/10 pb-6">
         <div>
-          <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold">02 · Students</span>
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold">02 · {t('students')}</span>
           <h1 className="font-serif text-4xl sm:text-5xl text-ivory mt-2">{t('students')} ({students.length})</h1>
         </div>
         <div className="flex gap-2">

@@ -1,4 +1,5 @@
 'use client';
+import X from './extra.json';
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const D = {
@@ -21,7 +22,8 @@ export function LangProvider({ children }) {
   }, []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const setLang = (v) => { setLangState(v); try { localStorage.setItem('lang', v); } catch {} };
-  const t = (k) => D[lang][k] ?? D.uz[k] ?? k;
+  const i = { uz: 0, ru: 1, en: 2 }[lang];
+  const t = (k) => (X[k] ? X[k][i] : D[lang][k] ?? D.uz[k] ?? k);
   return <Ctx.Provider value={{ lang, setLang, t }}>{children}</Ctx.Provider>;
 }
 export const useLang = () => useContext(Ctx);

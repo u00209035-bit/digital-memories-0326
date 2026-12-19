@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-client';
 import { useArchive } from '@/components/ArchiveProvider';
+import { useLang } from '@/lib/i18n';
 import ImageUploader from '@/components/ImageUploader';
 
 // [ustun, yorliq, turi]
@@ -21,6 +22,7 @@ const input = 'w-full bg-obsidian border border-ivory/15 rounded-xl px-4 py-2.5 
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const { t: tr } = useLang();
   const data = useArchive();
   const [tab, setTab] = useState('students');
   const [form, setForm] = useState({});
@@ -32,7 +34,7 @@ export default function AdminDashboardPage() {
 
   const done = async ({ data: rows, error }, ok) => {
     setBusy(false);
-    if (error || !rows?.length) return setMsg('Xato: ' + (error?.message || 'ruxsat yo‘q yoki yozuv topilmadi'));
+    if (error || !rows?.length) return setMsg(tr('Xato: ') + (error?.message || tr('ruxsat yo‘q yoki yozuv topilmadi')));
     setForm({});
     setMsg(ok);
     await data.syncAllFromDatabase();
@@ -54,12 +56,12 @@ export default function AdminDashboardPage() {
     if (tab === 'settings') q = supabase.from('site_settings').update(row).eq('id', 1);
     else if (form.id) q = supabase.from(tab).update(row).eq('id', form.id);
     else q = supabase.from(tab).insert(tab === 'students' ? { ...row, slug: slugify(row.name || '') } : tab === 'teachers' ? { ...row, slug: slugify(row.full_name || '') } : row);
-    await done(await q.select(), 'Saqlandi.');
+    await done(await q.select(), tr('Saqlandi.'));
   };
 
   const remove = async (id) => {
-    if (!window.confirm('Rostdan ham o‘chirilsinmi?')) return;
-    await done(await supabase.from(tab).delete().eq('id', id).select(), 'O‘chirildi.');
+    if (!window.confirm(tr('Rostdan ham o‘chirilsinmi?'))) return;
+    await done(await supabase.from(tab).delete().eq('id', id).select(), tr('O‘chirildi.'));
   };
 
   const edit = (item) => {
@@ -77,8 +79,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex justify-between items-center border-b border-ivory/10 pb-5">
-        <h1 className="font-serif text-3xl text-ivory">03/26 Boshqaruv Paneli</h1>
-        <button onClick={logout} className="px-4 py-2 rounded-full border border-ivory/20 font-mono text-xs text-muted">Chiqish</button>
+        <h1 className="font-serif text-3xl text-ivory">{tr('03/26 Boshqaruv Paneli')}</h1>
+        <button onClick={logout} className="px-4 py-2 rounded-full border border-ivory/20 font-mono text-xs text-muted">{tr('Chiqish')}</button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -94,7 +96,7 @@ export default function AdminDashboardPage() {
 
       <div className="flex flex-wrap gap-2">
         {Object.keys(TABS).map((t) => (
-          <button key={t} onClick={() => { setTab(t); setForm({}); setMsg(''); }} className={`px-4 py-2 rounded-full font-mono text-xs uppercase ${tab === t ? 'bg-ivory text-obsidian font-semibold' : 'bg-charcoal text-muted border border-ivory/10'}`}>{t}</button>
+          <button key={t} onClick={() => { setTab(t); setForm({}); setMsg(''); }} className={`px-4 py-2 rounded-full font-mono text-xs uppercase ${tab === t ? 'bg-ivory text-obsidian font-semibold' : 'bg-charcoal text-muted border border-ivory/10'}`}>{tr(t)}</button>
         ))}
       </div>
 
@@ -103,14 +105,14 @@ export default function AdminDashboardPage() {
           <form onSubmit={save} className="bg-charcoal border border-ivory/10 rounded-2xl p-6 space-y-4 self-start">
             {fields.map(([k, label, type]) => {
               const value = form[k] ?? (tab === 'settings' ? data.settings[k] || '' : '');
-              if (type === 'file') return <ImageUploader key={tab + k} folder={tab === 'settings' ? 'students' : tab} label={label} currentUrl={value} onUploaded={(url, kind) => { set(k, url); if (tab === 'memories') set('media_type', kind); }} />;
-              if (type === 'bool') return <label key={k} className="flex items-center gap-2 text-sm text-ivory"><input type="checkbox" checked={form[k] ?? true} onChange={(e) => set(k, e.target.checked)} />{label}</label>;
-              if (type === 'cat') return <select key={k} value={value || 'Classroom'} onChange={(e) => set(k, e.target.value)} className={input}>{CATS.map((c) => <option key={c}>{c}</option>)}</select>;
+              if (type === 'file') return <ImageUploader key={tab + k} folder={tab === 'settings' ? 'students' : tab} label={tr(label)} currentUrl={value} onUploaded={(url, kind) => { set(k, url); if (tab === 'memories') set('media_type', kind); }} />;
+              if (type === 'bool') return <label key={k} className="flex items-center gap-2 text-sm text-ivory"><input type="checkbox" checked={form[k] ?? true} onChange={(e) => set(k, e.target.checked)} />{tr(label)}</label>;
+              if (type === 'cat') return <select key={k} value={value || 'Classroom'} onChange={(e) => set(k, e.target.value)} className={input}>{CATS.map((c) => <option key={c} value={c}>{tr('cat:' + c)}</option>)}</select>;
               const Tag = type === 'area' ? 'textarea' : 'input';
-              return <Tag key={tab + k} type={type === 'date' ? 'date' : type === 'num' ? 'number' : undefined} required={k === 'name' || k === 'title' || k === 'event_date'} aria-label={label} placeholder={label} value={value} onChange={(e) => set(k, e.target.value)} className={input} />;
+              return <Tag key={tab + k} type={type === 'date' ? 'date' : type === 'num' ? 'number' : undefined} required={k === 'name' || k === 'title' || k === 'event_date'} aria-label={tr(label)} placeholder={tr(label)} value={value} onChange={(e) => set(k, e.target.value)} className={input} />;
             })}
-            <button disabled={busy} className="w-full py-2.5 rounded-full bg-gold text-obsidian font-mono text-xs font-semibold uppercase">{form.id ? 'Yangilash' : 'Saqlash'}</button>
-            {form.id && <button type="button" onClick={() => setForm({})} className="w-full text-xs text-muted">Bekor qilish</button>}
+            <button disabled={busy} className="w-full py-2.5 rounded-full bg-gold text-obsidian font-mono text-xs font-semibold uppercase">{form.id ? tr('Yangilash') : tr('Saqlash')}</button>
+            {form.id && <button type="button" onClick={() => setForm({})} className="w-full text-xs text-muted">{tr('Bekor qilish')}</button>}
           </form>
         )}
         {tab !== 'settings' && (
@@ -118,12 +120,12 @@ export default function AdminDashboardPage() {
             {data[tab].map((item) => (
               <div key={item.id} className="bg-charcoal border border-ivory/10 rounded-xl p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-serif text-lg text-ivory">{item.full_name || item[title] || item.author}{item.published === false && <span className="ml-2 font-mono text-[10px] text-muted">(yashirin)</span>}</div>
+                  <div className="font-serif text-lg text-ivory">{item.full_name || item[title] || item.author}{item.published === false && <span className="ml-2 font-mono text-[10px] text-muted">{tr('(yashirin)')}</span>}</div>
                   {tab === 'guestbook' && <p className="text-sm text-muted break-words">{item.message}</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">
-                  {fields.length > 0 && <button onClick={() => edit(item)} className="px-3 py-1 rounded-lg border border-gold/40 text-xs text-gold">Tahrirlash</button>}
-                  <button onClick={() => remove(item.id)} className="px-3 py-1 rounded-lg border border-red-500/30 text-xs text-red-400">O‘chirish</button>
+                  {fields.length > 0 && <button onClick={() => edit(item)} className="px-3 py-1 rounded-lg border border-gold/40 text-xs text-gold">{tr('Tahrirlash')}</button>}
+                  <button onClick={() => remove(item.id)} className="px-3 py-1 rounded-lg border border-red-500/30 text-xs text-red-400">{tr('O‘chirish')}</button>
                 </div>
               </div>
             ))}

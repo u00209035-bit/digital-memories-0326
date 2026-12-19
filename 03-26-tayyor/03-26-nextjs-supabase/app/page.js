@@ -1,5 +1,6 @@
 'use client';
 
+import { useLang } from '@/lib/i18n';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useArchive } from '@/components/ArchiveProvider';
@@ -7,6 +8,7 @@ import { useBookNav } from '@/components/BookTransition';
 import { BookOpen, ArrowUpRight, Users, Sparkles } from 'lucide-react';
 
 export default function HomePage() {
+  const { t } = useLang();
   const { students, memories, settings } = useArchive();
   const { navigateWithBook } = useBookNav();
 
@@ -24,7 +26,7 @@ export default function HomePage() {
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-4 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold">03/26 · Digital Memories</span>
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-gold">03/26 · {t('digitalMemories')}</span>
             <h1 className="font-serif text-6xl sm:text-8xl font-semibold tracking-tight text-ivory leading-none">
               {settings.group_name || '03/26'}
             </h1>
@@ -39,14 +41,14 @@ export default function HomePage() {
           <div className="flex flex-col sm:items-end gap-3">
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-charcoal border border-ivory/10">
               <Users className="w-4 h-4 text-gold" />
-              <span className="font-mono text-xs text-ivory">{students.length} nafar o‘quvchi</span>
+              <span className="font-mono text-xs text-ivory">{students.length} {t('studentsCount')}</span>
             </div>
             <button
-              onClick={() => navigateWithBook('/students', 'O‘quvchilar')}
+              onClick={() => navigateWithBook('/students', t('students'))}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ivory text-obsidian font-mono text-xs uppercase tracking-wider font-semibold hover:bg-gold transition-colors"
             >
               <BookOpen className="w-4 h-4" />
-              <span>O‘quvchilar sahifasiga o‘tish</span>
+              <span>{t('toStudents')}</span>
             </button>
           </div>
         </div>
@@ -62,8 +64,8 @@ export default function HomePage() {
           ) : (
             <div className="text-center p-8 space-y-2">
               <Sparkles className="w-8 h-8 text-gold/60 mx-auto" />
-              <p className="font-serif text-2xl text-ivory/80">Umumiy guruh surati</p>
-              <p className="font-mono text-xs text-muted">Admin panel orqali haqiqiy guruh rasmini yuklang</p>
+              <p className="font-serif text-2xl text-ivory/80">{t('groupPhoto')}</p>
+              <p className="font-mono text-xs text-muted">{t('uploadHint')}</p>
             </div>
           )}
         </div>
@@ -73,14 +75,14 @@ export default function HomePage() {
       <section className="space-y-6">
         <div className="flex items-end justify-between border-b border-ivory/10 pb-4">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">O‘quvchilar</span>
-            <h2 className="font-serif text-3xl text-ivory mt-1">Guruh a’zolari</h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">{t('students')}</span>
+            <h2 className="font-serif text-3xl text-ivory mt-1">{t('members')}</h2>
           </div>
           <button
-            onClick={() => navigateWithBook('/students', 'O‘quvchilar')}
+            onClick={() => navigateWithBook('/students', t('students'))}
             className="font-mono text-xs text-gold hover:underline"
           >
-            Barchasini ko‘rish →
+            {t('seeAll')}
           </button>
         </div>
 
@@ -103,7 +105,7 @@ export default function HomePage() {
               <h3 className="font-serif text-xl text-ivory group-hover:text-gold transition-colors">{s.full_name}</h3>
               <p className="text-muted text-xs mt-1.5 line-clamp-2">{s.short_bio}</p>
               <div className="mt-4 inline-flex items-center gap-1 font-mono text-[11px] text-gold">
-                <span>Profil</span>
+                <span>{t('profile')}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </div>
             </button>
@@ -115,17 +117,17 @@ export default function HomePage() {
       <section className="space-y-6">
         <div className="flex items-end justify-between border-b border-ivory/10 pb-4">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">Arxiv</span>
-            <h2 className="font-serif text-3xl text-ivory mt-1">So‘nggi xotiralar</h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">{t('archive')}</span>
+            <h2 className="font-serif text-3xl text-ivory mt-1">{t('latest')}</h2>
           </div>
           <Link href="/memories" className="font-mono text-xs text-gold hover:underline">
-            Barcha xotiralar →
+            {t('allMem')}
           </Link>
         </div>
 
         {recentMemories.length === 0 ? (
           <div className="bg-charcoal border border-ivory/10 rounded-2xl p-8 text-center text-muted text-sm">
-            Hozircha xotiralar qo‘shilmagan. Admin paneldan birinchi xotirani qo‘shing.
+            {t('noMem')}
           </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-6">
